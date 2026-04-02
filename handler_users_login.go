@@ -41,25 +41,35 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	accessToken, err := auth.MakeJWT(user.ID, cfg.secret, time.Duration(3600) * time.Second)
+	accessToken, err := auth.MakeJWT(user.ID, cfg.secret, time.Hour)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Couldn't create Token: " + err.Error())
 		return
 	}
 
 	refreshToken := auth.MakeRefreshToken()
+	
 	_, err = cfg.db.CreateRefreshToken(r.Context(), database.CreateRefreshTokenParams{
 		Token: refreshToken,
 		UserID: user.ID,
 		ExpiresAt: time.Now().UTC().AddDate(0, 0, 60),
 	})
 	
-	respBody := User{
-		ID: user.ID,
-		CreatedAt: user.CreatedAt,
-		UpdatedAt: user.UpdatedAt,
-		Email: user.Email,
-		Token: accessToken,
+	type response struct {
+		User
+		Token        string `json:"token"`
+		RefreshToken string `json:"refresh_token"`
+	}
+
+	respBody := response {
+		User: User{
+			ID: user.ID,
+			CreatedAt: user.CreatedAt,
+			UpdatedAt: user.UpdatedAt,
+			Email: user.Email,
+			IsChirpyRed: user.IsChirpyRed,
+		},
+		Token:        accessToken,
 		RefreshToken: refreshToken,
 	}
 

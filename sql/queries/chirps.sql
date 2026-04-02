@@ -13,6 +13,15 @@ RETURNING *;
 SELECT * from chirps
 ORDER BY created_at ASC;
 
+-- name: GetChirpsByAuthor :many
+SELECT * from chirps
+WHERE user_id = $1
+ORDER BY created_at ASC;
+
 -- name: GetSingleChirp :one
 SELECT * from chirps
+WHERE id = $1;
+
+-- name: DeleteChirp :exec
+DELETE FROM chirps
 WHERE id = $1;

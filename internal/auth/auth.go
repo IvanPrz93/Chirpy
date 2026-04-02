@@ -99,3 +99,13 @@ func MakeRefreshToken() string {
 	encodedKey := hex.EncodeToString(key)
 	return encodedKey
 }
+
+func GetAPIKey(headers http.Header) (string, error) {
+	authHeader := headers.Get("Authorization")
+	if !strings.HasPrefix(authHeader, "ApiKey ") {
+		return "", errors.New("No APIKey found")
+	}
+
+	return authHeader[7:], nil
+
+}
